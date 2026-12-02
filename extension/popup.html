@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="">
+    <h1>YT MP3 Saver</h1>
+    <span id="hostBadge" class="badge">확인 중…</span>
+  </header>
+
+  <section id="current">
+    <div id="videoTitle" class="muted">YouTube 영상 페이지에서 열어주세요.</div>
+    <div id="videoChannel" class="muted small"></div>
+    <button id="btnDownload" class="primary" disabled>MP3로 저장</button>
+    <button id="btnRegister" class="secondary hidden">이 채널을 '내 채널'로 등록</button>
+    <p id="notice" class="small notice hidden"></p>
+  </section>
+
+  <section>
+    <div class="row-between">
+      <h2>진행 상황</h2>
+      <button id="btnClear" class="link">완료 항목 지우기</button>
+    </div>
+    <ul id="jobs"><li class="muted small">아직 없음</li></ul>
+  </section>
+
+  <details>
+    <summary>설정</summary>
+    <label class="small">저장 폴더</label>
+    <div class="row">
+      <input id="outDir" type="text" spellcheck="false">
+      <button id="btnSaveDir" class="secondary">저장</button>
+    </div>
+    <button id="btnOpenFolder" class="secondary full">저장 폴더 열기</button>
+
+    <label class="small">내 채널 (이 채널의 영상만 저장됩니다)</label>
+    <ul id="channels" class="small"></ul>
+
+    <button id="btnUpdate" class="secondary full">yt-dlp 업데이트</button>
+    <p id="settingsMsg" class="small muted"></p>
+  </details>
+
+  <script src="popup.js"></script>
+</body>
+</html>

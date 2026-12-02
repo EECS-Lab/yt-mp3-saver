@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "YT MP3 Saver (개인용)",
+  "version": "1.0.0",
+  "description": "본인 채널의 YouTube 영상을 yt-dlp로 MP3 저장 (개인 소장용)",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAh3sTCY68/BqdxoqOOW/Ce78zUQavOyH34c+enkrun2389ho4AgEdMxxU/zzqVLigV5RSHlzOBQK1S7arVtOkPHsI6rhcbShT1LKragkjJu3SirnObGCAjyQ2Zf1753609p8X1r5vh6BwkA1XdSRKrc1kchsfF0hmyQ42wkLLb3O7E/ttJ+N0fGk/pC0CtwVqCR8Uq/3F7NVNE/8PyE68tyPq50sEP9/NEUkmwdc2aEsygSEpldBcL7WH9EFBWDjJDcAuhynDqs+P2jqzUzdMNQbeR9GbMQ7LAndfOEp4rKqKHRFKw/2Z4DbIgOiMriqlk+/fH1NyL3IMxlOMnuUNFQIDAQAB",
+  "permissions": ["nativeMessaging", "storage", "notifications", "tabs"],
+  "host_permissions": ["https://www.youtube.com/*", "https://music.youtube.com/*", "https://m.youtube.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "YT MP3 Saver", "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" } },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}

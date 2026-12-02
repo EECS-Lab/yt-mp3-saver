@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+body {
+  width: 340px; margin: 0; padding: 12px 14px 14px;
+  font: 13px/1.45 -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: #1f2328; background: #fff;
+}
+header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+header img { width: 22px; height: 22px; }
+h1 { font-size: 15px; margin: 0; flex: 1; }
+h2 { font-size: 12px; margin: 0; color: #57606a; text-transform: none; }
+section { border-top: 1px solid #eaeef2; padding: 10px 0; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #eaeef2; color: #57606a; }
+.badge.ok { background: #dafbe1; color: #116329; }
+.badge.bad { background: #ffebe9; color: #a40e26; }
+.muted { color: #57606a; }
+.small { font-size: 11.5px; }
+#videoTitle { font-weight: 600; margin-bottom: 2px; word-break: break-word; }
+#videoChannel { margin-bottom: 8px; }
+button { font: inherit; cursor: pointer; border-radius: 6px; padding: 7px 10px; border: 1px solid #d0d7de; background: #f6f8fa; }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { width: 100%; background: #dc2626; border-color: #dc2626; color: #fff; font-weight: 600; }
+button.secondary { background: #f6f8fa; }
+button.full { width: 100%; margin-top: 6px; }
+button.link { border: none; background: none; padding: 0; color: #0969da; font-size: 11.5px; }
+#btnRegister { width: 100%; margin-top: 6px; }
+.notice { background: #fff8c5; border: 1px solid #eac54f; border-radius: 6px; padding: 6px 8px; margin: 8px 0 0; }
+.hidden { display: none !important; }
+.row { display: flex; gap: 6px; }
+.row-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+input[type=text] { flex: 1; min-width: 0; font: inherit; font-size: 11.5px; padding: 6px 8px; border: 1px solid #d0d7de; border-radius: 6px; }
+label { display: block; margin: 10px 0 4px; color: #57606a; }
+ul { list-style: none; margin: 0; padding: 0; }
+#jobs li { padding: 6px 0; border-bottom: 1px dashed #eaeef2; }
+#jobs li:last-child { border-bottom: none; }
+.job-title { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.job-msg { color: #57606a; font-size: 11px; word-break: break-all; }
+.bar { height: 4px; background: #eaeef2; border-radius: 2px; margin: 4px 0; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: #dc2626; transition: width .3s; }
+.st-done .bar > i { background: #1a7f37; }
+.st-error .job-msg, .st-skipped .job-msg { color: #a40e26; }
+#channels li { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
+details { border-top: 1px solid #eaeef2; padding-top: 8px; }
+summary { cursor: pointer; font-weight: 600; color: #57606a; font-size: 12px; }
