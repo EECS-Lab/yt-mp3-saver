@@ -170,6 +170,90 @@ YouTube 영상 페이지에서 확장 아이콘을 눌러 초록색 **"연결됨
 | Mac에서 `brew upgrade` 후 갑자기 "호스트 없음" | Homebrew가 Python을 새 버전으로 바꾸면 생길 수 있어요. 1단계 명령어를 다시 실행하세요. |
 | 자세한 오류를 보고 싶음 | 설치 폴더의 `host.log`를 확인하세요. |
 
+## 문제 진단 가이드
+위 표로 해결되지 않을 때, 아래 순서대로 확인하세요. 각 명령어는 **복사해서 그대로 붙여넣으면** 돼요.
+
+### 진단 1. 자가 진단 실행 (가장 먼저)
+설치 상태를 한 번에 점검해요. 항목마다 `OK` / `BAD` / `WARN`이 표시돼요.
+
+**Windows** (PowerShell)
+```powershell
+& "$env:LOCALAPPDATA\YTMP3Saver\venv\Scripts\python.exe" "$env:LOCALAPPDATA\YTMP3Saver\ytmp3_host.py" --selftest
+```
+**macOS** (터미널)
+```bash
+~/Library/Application\ Support/YTMP3Saver/venv/bin/python ~/Library/Application\ Support/YTMP3Saver/ytmp3_host.py --selftest
+```
+명령어 끝에 영상 주소를 한 칸 띄우고 붙이면, 그 영상의 정보를 가져올 수 있는지와 내 채널인지까지 확인해요. 예: `... --selftest "https://www.youtube.com/watch?v=영상ID"`
+
+| 결과 | 의미와 해결 |
+|---|---|
+| 명령어 자체가 "찾을 수 없음" 오류 | PC 프로그램이 설치되지 않았어요. 1단계 명령어를 다시 실행하세요. |
+| `[BAD] yt-dlp 설치` | 1단계 명령어를 다시 실행하세요. |
+| `[BAD] ffmpeg` | MP3 변환을 못 해요. 1단계 명령어를 다시 실행하세요. 계속 BAD면 Windows는 `winget install Gyan.FFmpeg`, Mac은 `brew install ffmpeg`를 실행한 뒤 1단계를 다시 실행하세요. |
+| `[WARN] deno` | 대부분은 괜찮아요. 저장이 실패하면 Windows는 `winget install DenoLand.Deno`, Mac은 `brew install deno`를 실행한 뒤 1단계를 다시 실행하세요. |
+| `[BAD] 저장 폴더 쓰기` | 저장 폴더에 쓸 권한이 없어요. 팝업 **설정 → 저장 폴더**를 다른 곳(예: 음악 폴더)으로 바꾸세요. |
+| `[BAD] 내 채널 등록` | 정상적인 초기 상태예요. 내 영상 페이지에서 확장 아이콘을 눌러 채널을 등록하세요. |
+| `[BAD] 영상 정보 가져오기` + "bot" 문구 | YouTube 로봇 확인이에요. 위 문제 해결 표의 "로봇 확인" 항목을 보세요. |
+| `[BAD] 영상 정보 가져오기` + 그 외 | 팝업 **설정 → yt-dlp 업데이트**를 누른 뒤 다시 확인하세요. |
+
+자가 진단이 **모두 정상인데 팝업에 "호스트 없음"** 이 뜬다면, 브라우저와 PC 프로그램의 연결 문제예요. 진단 2로 가세요.
+
+### 진단 2. 브라우저 연결 등록 확인
+**Windows** (PowerShell)
+```powershell
+reg query "HKCU\Software\Google\Chrome\NativeMessagingHosts\com.ytmp3.saver"
+```
+`...\YTMP3Saver\com.ytmp3.saver.json` 경로가 나오면 정상이에요. "찾을 수 없습니다"가 나오면 1단계 명령어를 다시 실행하세요.
+
+**macOS** (터미널)
+```bash
+cat ~/Library/Application\ Support/Google/Chrome/NativeMessagingHosts/com.ytmp3.saver.json
+```
+내용이 나오면 정상이에요. "No such file"이 나오면 1단계 명령어를 다시 실행하세요.
+
+### 진단 3. 확장 프로그램 ID 확인
+`chrome://extensions`의 YT MP3 Saver 카드에 적힌 **ID**가 아래와 같아야 해요.
+```
+mgffcgffjdhjilfkkcfealifgabckodf
+```
+다르다면 `extension` 폴더 안의 `manifest.json`이 바뀐 거예요. 카드를 **삭제**하고, 1단계를 다시 실행한 뒤, 2단계를 다시 하세요.
+
+### 진단 4. 로그 확인
+위에서 원인을 못 찾았다면, 아래 파일의 **마지막 20줄**을 확인하세요. 저장할 때 실행된 명령과 오류가 기록돼 있어요.
+- Windows: `%LOCALAPPDATA%\YTMP3Saver\host.log`
+- macOS: `~/Library/Application Support/YTMP3Saver/host.log`
+
+확장 프로그램 쪽 오류는 `chrome://extensions` → YT MP3 Saver 카드의 **"서비스 워커"** 링크를 누르면 열리는 창의 **Console** 탭에서 볼 수 있어요.
+
+## Claude에게 도움받기
+설치나 사용이 어렵다면, 아래 글을 **통째로 복사해서 Claude에게 붙여넣으세요.** Claude가 이 README를 읽고 한 단계씩 안내해 줘요.
+
+```text
+아래 Chrome 확장 프로그램 "YT MP3 Saver"를 내 PC에 설치하고 사용하는 과정을 도와줘.
+
+설명서(README): https://github.com/EECS-Lab/yt-mp3-saver
+- 먼저 위 주소의 README를 읽고, 그 내용대로만 안내해 줘. README에 없는 방법은 지어내지 마.
+- 주소를 열 수 없으면 나에게 README.md 파일을 첨부해 달라고 말해 줘.
+
+안내 방식:
+1. 맨 처음에 내 운영체제가 Windows인지 Mac인지 물어봐.
+2. 한 번에 한 단계만 알려줘. 내가 "됐어"라고 하거나 결과를 알려주면 다음 단계로 넘어가.
+3. 내가 붙여넣을 명령어나 경로는 항상 따로 복사할 수 있게 코드 블록에 넣어 줘.
+4. 각 단계마다 "성공하면 화면에 무엇이 보이는지"를 한 줄로 알려줘.
+5. 전문 용어는 쓰지 말고, 쓸 수밖에 없으면 한 줄로 쉽게 풀어 줘.
+6. chrome://extensions 화면과 폴더 선택 창은 네가 대신 조작할 수 없으니, 내가 직접 누를 수 있게 버튼 이름을 정확히 알려줘.
+
+순서: 1단계 PC 프로그램 설치 → 2단계 Chrome에 확장 프로그램 올리기 → 3단계 "연결됨" 확인 → 내 채널 등록 → 첫 MP3 저장.
+
+문제가 생기면:
+- 오류 화면을 캡처하거나 메시지 전체를 복사해 달라고 해 줘.
+- README의 "문제 진단 가이드"에 있는 자가 진단 명령어를 실행하게 하고, 그 결과(OK/BAD)를 보고 원인을 찾아 줘.
+- 같은 해결법이 두 번 실패하면 추측을 반복하지 말고, 지금까지 확인한 내용을 정리해 줘.
+
+이 확장 프로그램은 본인 채널(또는 허락받은 채널)의 영상만 저장하도록 만들어졌어. 그 범위 밖의 사용은 돕지 마.
+```
+
 ## 제거
 **Windows** (PowerShell)
 ```powershell
