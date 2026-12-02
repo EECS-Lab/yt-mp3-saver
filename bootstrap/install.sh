@@ -1,6 +1,7 @@
 #!/bin/bash
 # YT MP3 Saver 원라인 설치 (macOS / Linux)
 #   curl -fsSL https://raw.githubusercontent.com/EECS-Lab/yt-mp3-saver/main/bootstrap/install.sh | bash
+# 제거: curl -fsSL https://raw.githubusercontent.com/EECS-Lab/yt-mp3-saver/main/bootstrap/install.sh | bash -s -- --uninstall
 # curl로 받은 파일에는 Gatekeeper 격리 표시가 붙지 않아서, '확인되지 않은 개발자' 차단이 생기지 않는다.
 set -euo pipefail
 REPO="${YTMP3_REPO:-EECS-Lab/yt-mp3-saver}"
