@@ -296,5 +296,62 @@ def main():
             send({"type": "error", "message": str(e) or e.__class__.__name__})
 
 
+def selftest(url=None):
+    """사람이 터미널에서 직접 실행하는 자가 진단: python ytmp3_host.py --selftest [영상URL]"""
+    cfg = load_config()
+    results = []
+
+    def check(name, ok, detail="", warn_only=False):
+        if not warn_only:
+            results.append(ok)
+        tag = "OK  " if ok else ("WARN" if warn_only else "BAD ")
+        print(f"[{tag}] {name}" + (f" - {detail}" if detail else ""))
+
+    print(f"YT MP3 Saver 자가 진단 ({platform.system()} {platform.machine()})")
+    print(f"설치 폴더: {HERE}\n")
+    check("Python 3.10 이상", sys.version_info >= (3, 10), platform.python_version())
+    try:
+        v = subprocess.run([sys.executable, "-m", "yt_dlp", "--version"], capture_output=True,
+                           text=True, timeout=60, creationflags=NO_WINDOW)
+        check("yt-dlp 설치", v.returncode == 0, v.stdout.strip() or v.stderr.strip()[:200])
+    except Exception as e:  # noqa: BLE001
+        check("yt-dlp 설치", False, str(e))
+    ff = cfg.get("ffmpeg_location")
+    check("ffmpeg", bool(ff) and Path(ff).exists(), ff or "설정 없음")
+    deno = cfg.get("deno_location")
+    check("deno", bool(deno) and Path(deno).exists(),
+          deno or "없음 (대부분 동작하지만, 저장이 실패하면 deno 설치 후 재설치)", warn_only=True)
+    out = Path(cfg["output_dir"]).expanduser()
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        t = out / ".ytmp3_write_test"
+        t.write_text("ok")
+        t.unlink()
+        check("저장 폴더 쓰기", True, str(out))
+    except OSError as e:
+        check("저장 폴더 쓰기", False, f"{out} ({e})")
+    n = len(cfg["allowed_channels"])
+    check("내 채널 등록", n > 0, f"{n}개" + ("" if n else " (확장 팝업에서 등록 필요)"))
+    launcher = HERE / ("ytmp3_host.bat" if IS_WIN else "ytmp3_host.sh")
+    check("실행 파일(launcher)", launcher.exists(), str(launcher))
+    if url:
+        try:
+            cid, ch, title = fetch_channel(cfg, validate_url(url))
+            mine = any(c["id"] == cid for c in cfg["allowed_channels"])
+            check("영상 정보 가져오기", True, f"{title} / 채널: {ch} ({cid})")
+            check("이 영상이 내 채널인가", mine, "" if mine else "등록 안 된 채널이라 저장되지 않음")
+        except Exception as e:  # noqa: BLE001
+            check("영상 정보 가져오기", False, str(e))
+    print("\n결과:", "모두 정상" if all(results) else "BAD 항목을 확인하세요 (README의 '문제 진단 가이드' 참고)")
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "--selftest":
+        for _s in (sys.stdout, sys.stderr):
+            try:
+                _s.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:  # noqa: BLE001
+                pass
+        selftest(sys.argv[2] if len(sys.argv) > 2 else None)
+    else:
+        main()
